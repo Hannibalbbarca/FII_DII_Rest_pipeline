@@ -4,7 +4,9 @@ __pycache__/
 .pytest_tmp/
 *.py[cod]
 data/runtime/
+data/recovery/
 outputs/*.xlsx
 outputs/*.csv
 outputs/*.json
 !outputs/.gitkeep
+outputs/recovery/

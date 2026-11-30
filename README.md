@@ -63,4 +63,12 @@ Tests cover exchange parsers, date validation, source-cache behavior, residual c
 
 ## Historical recovery
 
-The default branch is intentionally focused on daily updates. Historical reconstruction is maintained separately on the `codex/historical-recovery` branch so a slow backfill cannot complicate the normal daily job. Both branches use the same canonical schema and validation rules.
+This branch reconstructs exchange turnover from official NSE, BSE and MSEI archives and gross institutional history from Moneycontrol's monthly cash-market archive. It uses the same canonical schema, calculations and workbook validation as the daily branch.
+
+Historical reconstruction is intentionally explicit because it can take hours and public archives can throttle or revise files:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run_historical_recovery.ps1 -Start 2016-11-07 -End 2026-11-30
+```
+
+Outputs are written below `outputs/recovery/`. Missing or blocked reports remain unavailable; the recovery job never converts an absent source into zero.

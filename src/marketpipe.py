@@ -1,10 +1,10 @@
-"""Local Indian cash-market daily archive. Python 3.10+, standard library only.
+"""Local Indian cash-market historical and daily archive. Python 3.10+, standard library only.
 
 All delivery-money calculations and remaining-participant values are labelled
 estimates. Missing data is never filled with a numeric zero.
 
-The production branch exposes only forward daily updates. Historical backfill
-is maintained on the codex/historical-recovery branch.
+This recovery branch exposes historical exchange backfill in addition to the
+forward daily updater.
 """
 from __future__ import annotations
 
@@ -714,7 +714,7 @@ def main(argv=None):
     parser.add_argument("--timeout", type=float, default=25)
     parser.add_argument("--retries", type=int, default=2)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("update",):
+    for name in ("backfill", "update"):
         subp = sub.add_parser(name)
         subp.add_argument("--start", type=iso)
         subp.add_argument("--end", type=iso)
@@ -736,8 +736,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.delay < 0 or args.timeout <= 0 or args.retries < 0:
         parser.error("Invalid network settings")
-    if args.command == "update" and (args.report_every < 1 or args.lookback < 1):
-        parser.error("Lookback and report-every must be positive")
+    if args.command in ("backfill", "update") and (args.report_every < 1 or args.years < 1 or args.lookback < 1):
+        parser.error("Years, lookback and report-every must be positive")
     if args.command == "status":
         dbpath = args.data_dir.resolve()/"market.sqlite"
         if not dbpath.exists():
@@ -757,10 +757,11 @@ def main(argv=None):
     with single_writer(args.data_dir):
         p = Pipeline(args.data_dir, args.delay, args.timeout, args.retries, args.offline)
         try:
-            if args.command == "update":
+            if args.command in ("backfill", "update"):
                 end = args.end or local_today()
-                start = args.start or end-timedelta(days=args.lookback-1)
-                print(p.capture_institutions(), flush=True)
+                start = args.start or (years_ago(end, args.years) if args.command == "backfill" else end-timedelta(days=args.lookback-1))
+                if args.command == "update":
+                    print(p.capture_institutions(), flush=True)
                 run_range(p, start, end, args, args.command)
             elif args.command == "seed":
                 print("Seeded", p.seed(args.snapshot))
