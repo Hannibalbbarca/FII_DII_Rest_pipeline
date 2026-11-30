@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.pytest_tmp/
+*.py[cod]
+data/runtime/
+outputs/*.xlsx
+outputs/*.csv
+outputs/*.json
+!outputs/.gitkeep
